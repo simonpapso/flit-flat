@@ -1,3 +1,4 @@
+import {validMonthNotes} from './payment-month-notes.js';
 import {paymentForMonth,validPaymentHistory} from './payment-history.js';
 import {isVehicle, validVehicle} from './vehicles.js';
 import {serviceUrl} from './service-links.js';
@@ -71,6 +72,7 @@ export function validData(data) {
       && (p.price == null || Number.isFinite(p.price) && p.price >= 0)
       && (p.layout === undefined || validLayout(p.layout)))
     && data.payments.every(p => typeof p.id === 'string' && data.properties.some(x => x.id === p.propertyId) && categories.includes(p.category) && typeof p.supplier === 'string' && Number.isFinite(p.amount) && p.amount > 0 && Number.isInteger(p.day) && p.day >= 1 && p.day <= 31
+      && validMonthNotes(p.monthNotes)
       && validPaymentHistory(p.history)
       && Object.hasOwn(frequencies, frequencyOf(p))
       && (frequencyOf(p) !== 'once' || typeof p.scheduledMonth === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(p.scheduledMonth))

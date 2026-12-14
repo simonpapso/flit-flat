@@ -79,3 +79,7 @@ test('payment versions and multiline notes survive cloud reload',async()=>{
  data.payments[0]=withPaymentChange(data.payments[0],{...data.payments[0],amount:80,note:'Zmena\nOd decembra'},'2026-12');await one.write(data);await two.load();
  assert.equal(paymentForMonth(two.data.payments[0],'2026-11').amount,48);assert.equal(paymentForMonth(two.data.payments[0],'2026-12').amount,80);assert.equal(two.data.payments[0].note,'Zmena\nOd decembra');
 });
+
+test('monthly announcements survive cloud reload without leaking between months',async()=>{
+ const {withMonthNote}=await import('./payment-month-notes.js');const db=server(),one=createCloudBackend(client(db),{id:A}),two=createCloudBackend(client(db),{id:A});await one.load();const data=demoData();data.payments[0]=withMonthNote(data.payments[0],'2026-12','Zvýšená elektrina');await one.write(data);await two.load();assert.equal(two.data.payments[0].monthNotes['2026-12'],'Zvýšená elektrina');assert.equal(two.data.payments[0].monthNotes['2026-11'],undefined);
+});

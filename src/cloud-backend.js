@@ -82,7 +82,7 @@ export function createCloudBackend(client, user) {
     },
     async putFile(file) {
       return locked(async () => {
-        if (!snapshot.data.properties.some(p => p.id === file.propertyId)) throw new Error('Nehnuteľnosť už nie je v cloude. Načítajte aktuálne údaje.');
+        if (!snapshot.data.properties.some(p => p.id === file.propertyId)) throw new Error('Položka majetku už nie je v cloude. Načítajte aktuálne údaje.');
         const uploaded = await upload(file);
         const removed = snapshot.files.filter(f => f.id === file.id || file.kind === 'floorplan' && f.kind === 'floorplan' && f.propertyId === file.propertyId);
         try { await commit(snapshot.data, [...snapshot.files.filter(f => !removed.includes(f)), uploaded]); }

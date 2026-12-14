@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Flit Flat",
-  "short_name": "Flit Flat",
-  "description": "Prehľad nehnuteľností, nájomcov a platieb.",
+  "name": "Majetok",
+  "short_name": "Majetok",
+  "description": "Jednoduchá správa nehnuteľností a áut.",
   "lang": "sk",
   "start_url": "./",
   "scope": "./",

@@ -62,3 +62,14 @@ test('multiple tenants, adjustable L and doors survive cloud reload with account
  await one.write(data);await two.load();assert.deepEqual(two.data,data);
  const other=createCloudBackend(client(db,B),{id:B});await other.load();assert.deepEqual(other.data,emptyData());
 });
+
+test('vehicle data and documents persist with existing cloud schema and apartment edits',async()=>{
+ const {makeVehicle}=await import('./vehicles.js');const db=server();
+ const one=createCloudBackend(client(db),{id:A}),two=createCloudBackend(client(db),{id:A});await one.load();
+ const data=demoData();const car=makeVehicle({name:'Auto',year:'2020',mileage:'80000',price:'12000'},'car');
+ car.vehicle.expenses=[{id:'expense',name:'Servis',date:'2026-12-01',amount:120,note:''}];data.properties.push(car);await one.write(data);
+ await one.putFile({id:'policy',propertyId:'car',kind:'document',name:'policy.pdf',type:'application/pdf',size:5,blob:new Blob(['%PDF-'])});
+ const changed={...data,properties:data.properties.map(p=>p.id==='p1'?{...p,name:'Upravený byt'}:p)};await one.write(changed);await two.load();
+ assert.deepEqual(two.data,changed);assert.equal((await two.allFiles())[0].propertyId,'car');
+ await one.write({...changed,properties:changed.properties.filter(p=>p.id!=='car')});await two.load();assert.equal((await two.allFiles()).length,0);
+});

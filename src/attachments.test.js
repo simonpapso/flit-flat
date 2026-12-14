@@ -83,3 +83,8 @@ test('payment history and notes survive ZIP backup and restore',async()=>{
  await restoreWebData(key,data,[]);const parsed=await parseBackup(new File([await makeBackup(data)],'history.zip'));
  assert.equal(paymentForMonth(parsed.data.payments[0],'2026-11').amount,48);assert.equal(paymentForMonth(parsed.data.payments[0],'2026-12').amount,80);assert.equal(parsed.data.payments[0].note,'Nový predpis');
 });
+
+test('monthly payment announcements survive backup independently',async()=>{
+ const {withMonthNote}=await import('./payment-month-notes.js');const data=demoData();data.payments[0]=withMonthNote(withMonthNote(data.payments[0],'2026-12','Zvýšená elektrina'),'2027-01','Skontrolovať');await restoreWebData(key,data,[]);
+ const parsed=await parseBackup(new File([await makeBackup(data)],'notes.zip'));assert.deepEqual(parsed.data.payments[0].monthNotes,{'2026-12':'Zvýšená elektrina','2027-01':'Skontrolovať'});
+});

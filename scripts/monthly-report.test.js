@@ -64,3 +64,9 @@ test('no email on other days, missing configuration, missing workspace or invali
 test('provider rejection is a failed run rather than reported success', async () => {
   await assert.rejects(sendReport({env,now,client:client({data:{data:fixture()}}),fetchImpl:async()=>({ok:false,status:403})}),/HTTP 403/);
 });
+
+test('rental email reports exclude vehicles from apartment counts',async()=>{
+ const {makeVehicle}=await import('../src/vehicles.js');const data=fixture();
+ data.properties.push(makeVehicle({name:'Auto v garáži',year:'',price:'9000',mileage:'1000'},'vehicle'));
+ const report=buildReport(data,'2026-11');assert.doesNotMatch(report.html,/Auto v garáži/);
+});

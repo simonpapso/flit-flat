@@ -1,3 +1,4 @@
+import {isVehicle, validVehicle} from './vehicles.js';
 import {serviceUrl} from './service-links.js';
 import {validTenants} from './tenants.js';
 import { layoutShapes } from './layout-shapes.js';
@@ -59,6 +60,8 @@ export function validData(data) {
       && (p.managementServices === undefined || Array.isArray(p.managementServices) && p.managementServices.length<=50
         && new Set(p.managementServices.map(s=>s?.id)).size===p.managementServices.length
         && p.managementServices.every(s=>s && typeof s.id==='string' && s.id.length>0 && typeof s.name==='string' && s.name.trim().length>0 && s.name.length<=100 && typeof s.description==='string' && s.description.length<=2000 && (s.url===undefined || s.url==='' || !!serviceUrl(s.url))))
+      && (p.assetKind===undefined || ['property','vehicle'].includes(p.assetKind))
+      && (!isVehicle(p) || validVehicle(p.vehicle))
       && (p.tenants === undefined || validTenants(p.tenants))
       && (p.trackingStart === undefined || typeof p.trackingStart === 'string' && /^(19|[2-9]\d)\d{2}-(0[1-9]|1[0-2])$/.test(p.trackingStart))
       && (p.cardPreview === undefined || p.cardPreview === 'illustration' || p.cardPreview === 'floorplan' || typeof p.cardPreview === 'string' && /^photo:.+/.test(p.cardPreview))
@@ -91,7 +94,7 @@ export function validLayout(layout) {
 export function annualOverview(properties, payments, year, mode = 'due') {
   return Array.from({ length: 12 }, (_, i) => {
     const month = `${year}-${String(i + 1).padStart(2, '0')}`;
-    const activeProperties = properties.filter(p => (p.trackingStart ?? '0000-01') <= month);
+    const activeProperties = properties.filter(p => !isVehicle(p) && (p.trackingStart ?? '0000-01') <= month);
     const ids = new Set(activeProperties.map(p => p.id));
     const costs = payments.filter(p => ids.has(p.propertyId) && isDueInMonth(p, month) && (mode !== 'paid' || p.paidMonths.includes(month))).reduce((sum, p) => sum + p.amount, 0);
     const rent = activeProperties.filter(p => mode !== 'paid' || (p.rentReceivedMonths || []).includes(month)).reduce((sum, p) => sum + p.rent, 0);

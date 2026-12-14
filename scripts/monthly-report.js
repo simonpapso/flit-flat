@@ -16,7 +16,7 @@ export function reportMonth(now = new Date()) {
 
 export function buildReport(data, month, now = new Date()) {
   if (!validData(data) || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error('Neplatné údaje reportu.');
-  const homes = data.properties.filter(p => (p.trackingStart ?? '0000-01') <= month && !p.demo);
+  const homes = data.properties.filter(p => p.assetKind !== 'vehicle' && (p.trackingStart ?? '0000-01') <= month && !p.demo);
   let rentTotal = 0, energyTotal = 0;
   const sections = homes.map(home => {
     const received = (home.rentReceivedMonths || []).includes(month);

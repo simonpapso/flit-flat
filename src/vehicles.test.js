@@ -25,3 +25,15 @@ test('vehicle deadlines are ordered and same-day deadlines are not overdue',()=>
  assert.equal(vehicleDeadlines(asset,'2026-01-02')[0].overdue,true);
  assert.equal(asset.vehicle.plate,'BA123XY');
 });
+
+test('service supports mileage with or without a date and ignores legacy emissions dates',()=>{
+ const asset=car();asset.vehicle.serviceKm=90000;asset.vehicle.service='';asset.vehicle.ek='2020-01-01';
+ const data={version:1,properties:[asset],payments:[]};assert.ok(validData(data));
+ let deadlines=vehicleDeadlines(asset,'2026-12-14');assert.ok(!deadlines.some(d=>d.key==='ek'));
+ assert.equal(deadlines.find(d=>d.key==='service').km,90000);assert.equal(deadlines.find(d=>d.key==='service').overdue,false);
+ asset.vehicle.mileage=90000;assert.equal(vehicleDeadlines(asset,'2026-12-14').find(d=>d.key==='service').overdue,true);
+ asset.vehicle.serviceKm=-1;assert.equal(validData(data),false);
+ asset.vehicle.serviceKm=90000.5;assert.equal(validData(data),false);
+ asset.vehicle.serviceKm=null;assert.ok(validData(data));
+ const fresh=makeVehicle({name:'Auto',serviceKm:'120000'},'new');assert.equal(fresh.vehicle.serviceKm,120000);assert.equal(fresh.vehicle.ek,undefined);
+});

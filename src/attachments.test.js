@@ -76,3 +76,10 @@ test('vehicle photo and service mileage survive complete backup restore',async()
  assert.equal(parsed.data.properties[0].vehicle.serviceKm,120000);assert.equal(parsed.files[0].kind,'photo');
  await restoreWebData(key,parsed.data,parsed.files);assert.equal((await allFiles())[0].propertyId,'car-photo');
 });
+
+test('payment history and notes survive ZIP backup and restore',async()=>{
+ const {withPaymentChange,paymentForMonth}=await import('./payment-history.js');const data=demoData();
+ data.payments[0]=withPaymentChange(data.payments[0],{...data.payments[0],amount:80,note:'Nový predpis'},'2026-12');
+ await restoreWebData(key,data,[]);const parsed=await parseBackup(new File([await makeBackup(data)],'history.zip'));
+ assert.equal(paymentForMonth(parsed.data.payments[0],'2026-11').amount,48);assert.equal(paymentForMonth(parsed.data.payments[0],'2026-12').amount,80);assert.equal(parsed.data.payments[0].note,'Nový predpis');
+});

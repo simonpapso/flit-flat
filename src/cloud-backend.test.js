@@ -73,3 +73,9 @@ test('vehicle data and documents persist with existing cloud schema and apartmen
  assert.deepEqual(two.data,changed);assert.equal((await two.allFiles())[0].propertyId,'car');
  await one.write({...changed,properties:changed.properties.filter(p=>p.id!=='car')});await two.load();assert.equal((await two.allFiles()).length,0);
 });
+
+test('payment versions and multiline notes survive cloud reload',async()=>{
+ const {withPaymentChange,paymentForMonth}=await import('./payment-history.js');const db=server(),one=createCloudBackend(client(db),{id:A}),two=createCloudBackend(client(db),{id:A});await one.load();const data=demoData();
+ data.payments[0]=withPaymentChange(data.payments[0],{...data.payments[0],amount:80,note:'Zmena\nOd decembra'},'2026-12');await one.write(data);await two.load();
+ assert.equal(paymentForMonth(two.data.payments[0],'2026-11').amount,48);assert.equal(paymentForMonth(two.data.payments[0],'2026-12').amount,80);assert.equal(two.data.payments[0].note,'Zmena\nOd decembra');
+});

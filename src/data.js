@@ -1,3 +1,4 @@
+import {paymentForMonth,validPaymentHistory} from './payment-history.js';
 import {isVehicle, validVehicle} from './vehicles.js';
 import {serviceUrl} from './service-links.js';
 import {validTenants} from './tenants.js';
@@ -7,8 +8,9 @@ export const money = value => new Intl.NumberFormat('sk-SK', { style: 'currency'
 export const monthKey = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 export const frequencies = { monthly: { label: 'Mesačne', months: 1 }, quarterly: { label: 'Kvartálne', months: 3 }, yearly: { label: 'Ročne', months: 12 }, once: { label: 'Jednorazovo', months: null } };
 export const frequencyOf = payment => payment.frequency ?? 'monthly';
-export const monthlyAmount = payment => frequencyOf(payment) === 'once' ? 0 : payment.amount / frequencies[frequencyOf(payment)].months;
+export const monthlyAmount = (payment,month=monthKey(new Date())) => {const p=paymentForMonth(payment,month);return frequencyOf(p)==='once'?0:p.amount/frequencies[frequencyOf(p)].months;};
 export function isDueInMonth(payment, month) {
+  payment=paymentForMonth(payment,month);
   if (frequencyOf(payment) === 'once') return payment.scheduledMonth === month;
   const interval = frequencies[frequencyOf(payment)].months;
   const m = Number(month.split('-')[1]);
@@ -24,7 +26,7 @@ export function dueDate(month, day) {
 }
 export function status(payment, month, today = new Date()) {
   if (payment.paidMonths.includes(month)) return 'paid';
-  const end = dueDate(month, payment.day);
+  const end = dueDate(month, paymentForMonth(payment,month).day);
   end.setHours(23, 59, 59, 999);
   return end < today ? 'late' : 'pending';
 }
@@ -69,6 +71,7 @@ export function validData(data) {
       && (p.price == null || Number.isFinite(p.price) && p.price >= 0)
       && (p.layout === undefined || validLayout(p.layout)))
     && data.payments.every(p => typeof p.id === 'string' && data.properties.some(x => x.id === p.propertyId) && categories.includes(p.category) && typeof p.supplier === 'string' && Number.isFinite(p.amount) && p.amount > 0 && Number.isInteger(p.day) && p.day >= 1 && p.day <= 31
+      && validPaymentHistory(p.history)
       && Object.hasOwn(frequencies, frequencyOf(p))
       && (frequencyOf(p) !== 'once' || typeof p.scheduledMonth === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(p.scheduledMonth))
       && (p.note === undefined || typeof p.note === 'string' && p.note.length <= 2000)
@@ -96,7 +99,7 @@ export function annualOverview(properties, payments, year, mode = 'due') {
     const month = `${year}-${String(i + 1).padStart(2, '0')}`;
     const activeProperties = properties.filter(p => !isVehicle(p) && (p.trackingStart ?? '0000-01') <= month);
     const ids = new Set(activeProperties.map(p => p.id));
-    const costs = payments.filter(p => ids.has(p.propertyId) && isDueInMonth(p, month) && (mode !== 'paid' || p.paidMonths.includes(month))).reduce((sum, p) => sum + p.amount, 0);
+    const costs = payments.filter(p => ids.has(p.propertyId) && isDueInMonth(p, month) && (mode !== 'paid' || p.paidMonths.includes(month))).reduce((sum, p) => sum + paymentForMonth(p,month).amount, 0);
     const rent = activeProperties.filter(p => mode !== 'paid' || (p.rentReceivedMonths || []).includes(month)).reduce((sum, p) => sum + p.rent, 0);
     return { month, rent, costs, balance: rent - costs, active: activeProperties.length > 0 };
   });

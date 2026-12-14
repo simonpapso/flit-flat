@@ -70,3 +70,9 @@ test('rental email reports exclude vehicles from apartment counts',async()=>{
  data.properties.push(makeVehicle({name:'Auto v garáži',year:'',price:'9000',mileage:'1000'},'vehicle'));
  const report=buildReport(data,'2026-11');assert.doesNotMatch(report.html,/Auto v garáži/);
 });
+
+test('reports use the amount effective in the reported month',async()=>{
+ const {withPaymentChange}=await import('../src/payment-history.js');const data=fixture();
+ data.payments=[withPaymentChange({...data.payments[0],amount:39.46,paidMonths:['2026-11','2026-12']},{...data.payments[0],amount:80},'2026-12')];
+ assert.match(buildReport(data,'2026-11').html,/39,46/);assert.doesNotMatch(buildReport(data,'2026-11').html,/80,00/);assert.match(buildReport(data,'2026-12').html,/80,00/);
+});

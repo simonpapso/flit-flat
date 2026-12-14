@@ -1,3 +1,4 @@
+import {paymentForMonth} from '../src/payment-history.js';
 import { pathToFileURL } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import { isDueInMonth, money, validData } from '../src/data.js';
@@ -21,7 +22,7 @@ export function buildReport(data, month, now = new Date()) {
   const sections = homes.map(home => {
     const received = (home.rentReceivedMonths || []).includes(month);
     if (received) rentTotal += home.rent;
-    const payments = data.payments.filter(p => p.propertyId === home.id && energyCategories.has(p.category) && isDueInMonth(p, month));
+    const payments = data.payments.map(p=>paymentForMonth(p,month)).filter(p => p.propertyId === home.id && energyCategories.has(p.category) && isDueInMonth(p, month));
     const rows = payments.map(p => {
       const paid = p.paidMonths.includes(month);
       if (paid) energyTotal += p.amount;

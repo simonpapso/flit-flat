@@ -2,7 +2,7 @@
 
 Úvodný prehľad rozdeľuje majetok na nehnuteľnosti a autá. Podrobné grafy a rozšírené formuláre sú zbalené. Existujúce byty, nájomcovia, pôdorysy, dokumenty a platby zostávajú zachované.
 
-Autá obsahujú EČV, VIN, rok výroby, kilometre, evidovanú hodnotu, termíny STK/EK/poistenia/servisu, jednorazové náklady a dokumenty. Termíny sa zobrazujú v aplikácii; nejde o automatické upozornenia. Detail auta má trvalý odkaz `#vehicle/<id>/overview`, `/costs` alebo `/documents`.
+Autá obsahujú EČV, VIN, rok výroby, kilometre, evidovanú hodnotu, termíny STK/poistenia/servisu, kilometrový limit ďalšieho servisu, fotografiu, jednorazové náklady a dokumenty. Termíny sa zobrazujú v aplikácii; nejde o automatické upozornenia. Detail auta má trvalý odkaz `#vehicle/<id>/overview`, `/costs` alebo `/documents`.
 
 Kvôli kompatibilite so súčasným cloudovým úložiskom sú autá uložené v existujúcom poli `properties` s `assetKind: "vehicle"` a objektom `vehicle`. Základné polia ostávajú kompatibilné s formátom zálohy verzie 1. Prílohy používajú rovnaký identifikátor vlastníka `propertyId`; SQL migrácia nie je potrebná. Nájomné, grafy nehnuteľností a mesačné e-mailové reporty autá vynechávajú.
 

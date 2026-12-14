@@ -67,7 +67,7 @@ test('vehicle data and documents persist with existing cloud schema and apartmen
  const {makeVehicle}=await import('./vehicles.js');const db=server();
  const one=createCloudBackend(client(db),{id:A}),two=createCloudBackend(client(db),{id:A});await one.load();
  const data=demoData();const car=makeVehicle({name:'Auto',year:'2020',mileage:'80000',price:'12000'},'car');
- car.vehicle.expenses=[{id:'expense',name:'Servis',date:'2026-12-01',amount:120,note:''}];data.properties.push(car);await one.write(data);
+ car.vehicle.serviceKm=120000;car.vehicle.expenses=[{id:'expense',name:'Servis',date:'2026-12-01',amount:120,note:''}];data.properties.push(car);await one.write(data);
  await one.putFile({id:'policy',propertyId:'car',kind:'document',name:'policy.pdf',type:'application/pdf',size:5,blob:new Blob(['%PDF-'])});
  const changed={...data,properties:data.properties.map(p=>p.id==='p1'?{...p,name:'Upravený byt'}:p)};await one.write(changed);await two.load();
  assert.deepEqual(two.data,changed);assert.equal((await two.allFiles())[0].propertyId,'car');

@@ -55,7 +55,7 @@ test('ZIP backup round trip preserves several tenants, L sides and door opening'
 
 test('vehicle documents survive ordinary apartment edits and complete backup restore',async()=>{
  const {makeVehicle}=await import('./vehicles.js');
- const data=demoData();const car=makeVehicle({name:'Auto',year:'',mileage:'1000',price:'10000'},'vehicle');data.properties.push(car);
+ const data=demoData();const car=makeVehicle({name:'Auto',year:'',mileage:'1000',price:'10000'},'vehicle');car.vehicle.serviceKm=120000;data.properties.push(car);
  await restoreWebData(key,data,[]);
  const file=await createAttachment(new File(['%PDF-1.4\n vehicle policy'],'poistenie.pdf'),'vehicle','document');await putFile(file);
  const archive=await makeBackup(data);const parsed=await parseBackup(new File([archive],'majetok.zip'));
@@ -64,4 +64,15 @@ test('vehicle documents survive ordinary apartment edits and complete backup res
  assert.equal((await allFiles()).length,1);
  await restoreWebData(key,parsed.data,parsed.files);assert.equal((await allFiles())[0].name,'poistenie.pdf');
  await writeSetting(key,JSON.stringify({...data,properties:data.properties.filter(p=>p.id!=='vehicle')}));assert.equal((await allFiles()).length,0);
+});
+
+test('vehicle photo and service mileage survive complete backup restore',async()=>{
+ const {makeVehicle}=await import('./vehicles.js');const data=emptyData();
+ data.properties.push(makeVehicle({name:'Auto s fotkou',serviceKm:'120000'},'car-photo'));
+ await restoreWebData(key,data,[]);
+ const bytes=Uint8Array.from([137,80,78,71,13,10,26,10,0,0,0,0]);
+ await putFile(await createAttachment(new File([bytes],'auto.png',{type:'image/png'}),'car-photo','photo'));
+ const parsed=await parseBackup(new File([await makeBackup(data)],'car.zip'));
+ assert.equal(parsed.data.properties[0].vehicle.serviceKm,120000);assert.equal(parsed.files[0].kind,'photo');
+ await restoreWebData(key,parsed.data,parsed.files);assert.equal((await allFiles())[0].propertyId,'car-photo');
 });

@@ -83,3 +83,14 @@ test('backdated schedules appear in reports before the apartment tracking start'
  data.payments.push({...data.payments[0],id:'not-backdated',history:undefined,paidMonths:[],amount:222});
  const report=buildReport(data,'2026-09');assert.doesNotMatch(report.html,/222,00/);assert.match(report.html,/Byt &lt;A&gt;/);assert.match(report.html,/39,46/);
 });
+
+test('received rent uses its historical amount even before the default tracking start', () => {
+  const data = fixture();
+  data.payments = [];
+  Object.assign(data.properties[0], {
+    trackingStart:'2026-12', rentHistory:[{from:'2026-12',amount:740}],
+    rentReceivedMonths:['2026-11','2026-12']
+  });
+  assert.match(buildReport(data,'2026-11').html,/700,00/);
+  assert.match(buildReport(data,'2026-12').html,/740,00/);
+});

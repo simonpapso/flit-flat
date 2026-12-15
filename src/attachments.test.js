@@ -88,3 +88,7 @@ test('monthly payment announcements survive backup independently',async()=>{
  const {withMonthNote}=await import('./payment-month-notes.js');const data=demoData();data.payments[0]=withMonthNote(withMonthNote(data.payments[0],'2026-12','Zvýšená elektrina'),'2027-01','Skontrolovať');await restoreWebData(key,data,[]);
  const parsed=await parseBackup(new File([await makeBackup(data)],'notes.zip'));assert.deepEqual(parsed.data.payments[0].monthNotes,{'2026-12':'Zvýšená elektrina','2027-01':'Skontrolovať'});
 });
+
+test('apartment monthly settlements survive ZIP backup and restore',async()=>{
+ const {withSettlement}=await import('./settlements.js');const data=demoData();data.properties[0]=withSettlement(data.properties[0],'2026-09',{overpayment:125.5,note:'Vyúčtovanie'});await restoreWebData(key,data,[]);const parsed=await parseBackup(new File([await makeBackup(data)],'settlements.zip'));assert.deepEqual(parsed.data.properties[0].settlements,data.properties[0].settlements);
+});

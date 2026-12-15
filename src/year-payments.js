@@ -12,3 +12,15 @@ export function yearPaymentRows(properties,payments,year) {
   return {payment,cells,total:cells.reduce((s,c)=>s+c.amount,0)};
  });
 }
+
+export function yearRentRows(properties,year) {
+ return properties.map(property=>{
+  const received=new Set(property.rentReceivedMonths||[]);
+  const cells=Array.from({length:12},(_,i)=>{
+   const month=`${year}-${String(i+1).padStart(2,'0')}`;
+   const due=month>=(property.trackingStart||'0000-01')||received.has(month);
+   return {month,due,amount:due?property.rent:0,received:received.has(month)};
+  });
+  return {property,cells,total:cells.reduce((sum,c)=>sum+c.amount,0),receivedTotal:cells.filter(c=>c.received).reduce((sum,c)=>sum+c.amount,0)};
+ });
+}

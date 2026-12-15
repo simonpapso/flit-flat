@@ -94,7 +94,7 @@ test('ročný graf rozlišuje splatnosť, úhrady a nehnuteľnosti a zahŕňa je
  for(let i=0;i<12;i++)assert.equal(all[i].costs,home[i].costs+annualOverview([properties[1]],payments,2026)[i].costs);
 });
 
-test('štatistiky započítajú každý byt a jeho platby až od jeho začiatku evidencie',()=>{
+test('štatistiky rešpektujú začiatok evidencie a výslovne zaznamenané staršie úhrady',()=>{
  const homes=[{id:'a',rent:620,trackingStart:'2026-10'},{id:'b',rent:800,trackingStart:'2026-12'}];
  const payments=[{propertyId:'a',amount:180,paidMonths:['2026-01','2026-10']},{propertyId:'b',amount:100,paidMonths:[]},{propertyId:'a',amount:900,frequency:'once',scheduledMonth:'2026-09',paidMonths:[]}];
  const year=annualOverview(homes,payments,2026);
@@ -102,7 +102,7 @@ test('štatistiky započítajú každý byt a jeho platby až od jeho začiatku 
  assert.equal(year[9].rent,620);assert.equal(year[9].costs,180);
  assert.equal(year[11].rent,1420);assert.equal(year[11].costs,280);
  assert.equal(year.reduce((s,p)=>s+p.rent,0),2660);
- assert.equal(annualOverview(homes,payments,2026,'paid')[0].costs,0);
+ assert.equal(annualOverview(homes,payments,2026,'paid')[0].costs,180);
  assert.equal(annualOverview(homes,payments,2026,'paid')[9].costs,180);
  assert.equal(annualOverview(homes,payments,2025).some(p=>p.active),false);
 });

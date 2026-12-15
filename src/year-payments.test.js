@@ -21,3 +21,15 @@ test('backdated September price is visible even when the apartment starts tracki
  assert.equal(annualOverview([home],[changed],2026)[8].costs,39.46);assert.equal(annualOverview([home],[changed],2026)[7].costs,0);
  assert.equal(home.trackingStart,'2026-12');assert.equal(changed.amount,45);
 });
+
+test('all marked September receipts remain visible before default tracking start',()=>{
+ const home={...demoData().properties[0],trackingStart:'2026-12'};const payments=demoData().payments.filter(p=>p.propertyId===home.id).map(p=>({...p,paidMonths:['2026-09']}));
+ const rows=yearPaymentRows([home],payments,2026);assert.equal(rows.length,4);for(const row of rows){assert.equal(row.cells[8].due,true);assert.equal(row.cells[8].status,'paid');assert.equal(row.cells[7].due,false);assert.equal(row.cells[9].due,false);}
+});
+test('zero charges are visible and valid in both base schedules and dated changes',async()=>{
+ const {validData}=await import('./data.js');const data=demoData();const home={...data.properties[0],trackingStart:'2026-01'};data.payments[0].amount=0;assert.ok(validData(data));
+ const changed=withPaymentChange({...data.payments[0],amount:45},{...data.payments[0],amount:0},'2026-09');data.payments[0]=changed;assert.ok(validData(data));const row=yearPaymentRows([home],[changed],2026)[0];assert.equal(row.cells[7].amount,45);assert.equal(row.cells[8].due,true);assert.equal(row.cells[8].amount,0);
+});
+test('rent rows preserve explicit receipts before tracking start and keep rent separate from expenses',async()=>{
+ const {yearRentRows}=await import('./year-payments.js');const home={...demoData().properties[0],trackingStart:'2026-12',rent:850,rentReceivedMonths:['2026-09','2026-12']};const row=yearRentRows([home],2026)[0];assert.equal(row.cells[8].received,true);assert.equal(row.cells[8].due,true);assert.equal(row.cells[7].due,false);assert.equal(row.cells[11].amount,850);assert.equal(row.receivedTotal,1700);assert.equal(yearRentRows([home],2027)[0].receivedTotal,0);
+});

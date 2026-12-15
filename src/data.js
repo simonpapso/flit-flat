@@ -17,10 +17,11 @@ export function isDueInMonth(payment, month) {
   const m = Number(month.split('-')[1]);
   return ((m - (payment.anchorMonth ?? 1)) % interval + interval) % interval === 0;
 }
-// A backdated schedule explicitly extends payment visibility before the property's default tracking start.
+// Explicit historical schedules or receipt flags override the default tracking start.
 export function paymentVisibleInMonth(property,payment,month) {
   return month >= (property.trackingStart || '0000-01')
-    || (payment.history || []).some(v=>v.from<=month);
+    || (payment.history || []).some(v=>v.from<=month)
+    || payment.paidMonths.includes(month);
 }
 export function propertyFinance(property, payments) {
   const cost = payments.filter(p => p.propertyId === property.id).reduce((sum, p) => sum + monthlyAmount(p), 0);
@@ -76,7 +77,7 @@ export function validData(data) {
       && (p.rentReceivedMonths === undefined || Array.isArray(p.rentReceivedMonths) && p.rentReceivedMonths.every(m => typeof m === 'string' && /^(19|[2-9]\d)\d{2}-(0[1-9]|1[0-2])$/.test(m)))
       && (p.price == null || Number.isFinite(p.price) && p.price >= 0)
       && (p.layout === undefined || validLayout(p.layout)))
-    && data.payments.every(p => typeof p.id === 'string' && data.properties.some(x => x.id === p.propertyId) && categories.includes(p.category) && typeof p.supplier === 'string' && Number.isFinite(p.amount) && p.amount > 0 && Number.isInteger(p.day) && p.day >= 1 && p.day <= 31
+    && data.payments.every(p => typeof p.id === 'string' && data.properties.some(x => x.id === p.propertyId) && categories.includes(p.category) && typeof p.supplier === 'string' && Number.isFinite(p.amount) && p.amount >= 0 && Number.isInteger(p.day) && p.day >= 1 && p.day <= 31
       && validMonthNotes(p.monthNotes)
       && validPaymentHistory(p.history)
       && Object.hasOwn(frequencies, frequencyOf(p))

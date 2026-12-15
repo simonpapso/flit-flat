@@ -83,3 +83,7 @@ test('payment versions and multiline notes survive cloud reload',async()=>{
 test('monthly announcements survive cloud reload without leaking between months',async()=>{
  const {withMonthNote}=await import('./payment-month-notes.js');const db=server(),one=createCloudBackend(client(db),{id:A}),two=createCloudBackend(client(db),{id:A});await one.load();const data=demoData();data.payments[0]=withMonthNote(data.payments[0],'2026-12','Zvýšená elektrina');await one.write(data);await two.load();assert.equal(two.data.payments[0].monthNotes['2026-12'],'Zvýšená elektrina');assert.equal(two.data.payments[0].monthNotes['2026-11'],undefined);
 });
+
+test('zero energy charges and historical rent receipts survive cloud reload',async()=>{
+ const {withPaymentChange,paymentForMonth}=await import('./payment-history.js');const {toggleRentReceived}=await import('./data.js');const db=server(),one=createCloudBackend(client(db),{id:A}),two=createCloudBackend(client(db),{id:A});await one.load();const data=demoData();data.properties[0]=toggleRentReceived({...data.properties[0],trackingStart:'2026-12'},'2026-09');data.payments[0]=withPaymentChange(data.payments[0],{...data.payments[0],amount:0},'2026-09');data.payments[0].paidMonths=['2026-09'];await one.write(data);await two.load();assert.equal(paymentForMonth(two.data.payments[0],'2026-09').amount,0);assert.deepEqual(two.data.properties[0].rentReceivedMonths,['2026-09']);assert.deepEqual(two.data.payments[0].paidMonths,['2026-09']);
+});

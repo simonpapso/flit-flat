@@ -13,5 +13,5 @@ export function withPaymentChange(original,changes,from) {
  return {...result,history:[...(original.history||[]).filter(v=>v.from!==from),{from,...next}].sort((a,b)=>a.from.localeCompare(b.from))};
 }
 export function validPaymentHistory(history) {
- return history===undefined || Array.isArray(history)&&history.length<=1000&&new Set(history.map(v=>v?.from)).size===history.length&&history.every(v=>v&&monthPattern.test(v.from)&&Number.isFinite(v.amount)&&v.amount>0&&Number.isInteger(v.day)&&v.day>=1&&v.day<=31&&['monthly','quarterly','yearly','once'].includes(v.frequency)&&Number.isInteger(v.anchorMonth)&&v.anchorMonth>=1&&v.anchorMonth<=12&&(v.frequency!=='once'||monthPattern.test(v.scheduledMonth)));
+ return history===undefined || Array.isArray(history)&&history.length<=1000&&new Set(history.map(v=>v?.from)).size===history.length&&history.every(v=>v&&monthPattern.test(v.from)&&Number.isFinite(v.amount)&&v.amount>=0&&Number.isInteger(v.day)&&v.day>=1&&v.day<=31&&['monthly','quarterly','yearly','once'].includes(v.frequency)&&Number.isInteger(v.anchorMonth)&&v.anchorMonth>=1&&v.anchorMonth<=12&&(v.frequency!=='once'||monthPattern.test(v.scheduledMonth)));
 }

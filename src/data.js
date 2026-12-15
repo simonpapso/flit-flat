@@ -1,3 +1,4 @@
+import {validSettlements} from './settlements.js';
 import {validMonthNotes} from './payment-month-notes.js';
 import {paymentForMonth,validPaymentHistory} from './payment-history.js';
 import {isVehicle, validVehicle} from './vehicles.js';
@@ -66,6 +67,7 @@ export function validData(data) {
     && new Set(data.properties.map(p => p.id)).size === data.properties.length
     && new Set(data.payments.map(p => p.id)).size === data.payments.length
     && data.properties.every(p => typeof p.id === 'string' && typeof p.name === 'string' && p.name.trim() && ['address', 'type', 'area', 'tenant', 'email', 'phone', 'note'].every(k => typeof p[k] === 'string') && Number.isFinite(p.rent) && p.rent >= 0
+      && validSettlements(p.settlements)
       && (p.managementServices === undefined || Array.isArray(p.managementServices) && p.managementServices.length<=50
         && new Set(p.managementServices.map(s=>s?.id)).size===p.managementServices.length
         && p.managementServices.every(s=>s && typeof s.id==='string' && s.id.length>0 && typeof s.name==='string' && s.name.trim().length>0 && s.name.length<=100 && typeof s.description==='string' && s.description.length<=2000 && (s.url===undefined || s.url==='' || !!serviceUrl(s.url))))

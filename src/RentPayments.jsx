@@ -1,10 +1,24 @@
-import {rentForMonth} from './rent-history.js';
 import React from 'react';
-import { money } from './data.js';
+import {Check} from 'lucide-react';
+import {money,monthKey} from './data.js';
+import {rentForMonth} from './rent-history.js';
 
-export default function RentPayments({ properties, month, selectedId, onSelect, selectionOnly=false }) {
-  const label = new Date(`${month}-01T12:00:00`).toLocaleDateString('sk-SK', { month: 'long', year: 'numeric' });
-  return <section className="rent-payments">{onSelect&&<div className="section-heading"><h2>Vyberte nehnuteľnosť</h2></div>}<div className="energy-grid">{properties.map(p => {
-    return <article className={`energy-card ${onSelect&&selectedId===p.id?'selected-property':''}`} key={p.id}>{onSelect?<button className="rent-property-select" aria-label={`Zobraziť energie: ${p.name}`} aria-pressed={selectedId===p.id} onClick={()=>onSelect(p.id)}><h3>{p.name}</h3><p>{p.tenant || 'Bez nájomníka'}{!selectionOnly&&` · ${label}`}</p><strong>{money(rentForMonth(p,month))}</strong><small>{selectedId===p.id?'Vybrané · zobrazujú sa energie tohto bytu':'Zobraziť energie tohto bytu'}</small></button>:<><h3>{p.name}</h3><p>{p.tenant || 'Bez nájomníka'}{!selectionOnly&&` · ${label}`}</p><strong>{money(rentForMonth(p,month))}</strong></>}</article>;
-  })}</div></section>;
+export default function RentPayments({properties,month,selectedId,onSelect,selectionOnly}) {
+  const period = selectionOnly ? monthKey(new Date()) : month;
+  return <section className="rent-payments">
+    <h2>Vyberte nehnuteľnosť</h2>
+    <div className="property-options">{properties.map(property=>{
+      const selected=property.id===selectedId;
+      return <button key={property.id} className="property-option"
+        aria-label={'Zobraziť energie: '+property.name} aria-pressed={selected} onClick={()=>onSelect(property.id)}>
+        <span className="option-mark">{selected && <Check size={14}/>}</span>
+        <span className="option-label"><strong>{property.name}</strong>
+          <small>{property.tenant || 'Bez nájomníka'}</small>
+        </span>
+        <span className="option-amount">{money(rentForMonth(property,period))}
+          <small>{selectionOnly?'Aktuálny nájom':'Nájom za mesiac'}</small>
+        </span>
+      </button>;
+    })}</div>
+  </section>;
 }

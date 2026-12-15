@@ -1,3 +1,4 @@
+import {rentForMonth,rentVisibleInMonth,validRentHistory} from './rent-history.js';
 import {validSettlements} from './settlements.js';
 import {validMonthNotes} from './payment-month-notes.js';
 import {paymentForMonth,validPaymentHistory} from './payment-history.js';
@@ -24,9 +25,12 @@ export function paymentVisibleInMonth(property,payment,month) {
     || (payment.history || []).some(v=>v.from<=month)
     || payment.paidMonths.includes(month);
 }
+export function paymentDueForHome(property, payment, month) {
+  return paymentVisibleInMonth(property, payment, month) && isDueInMonth(payment, month);
+}
 export function propertyFinance(property, payments) {
   const cost = payments.filter(p => p.propertyId === property.id).reduce((sum, p) => sum + monthlyAmount(p), 0);
-  return { cost, profit: property.rent - cost };
+  return { cost, profit: rentForMonth(property, monthKey(new Date())) - cost };
 }
 export function dueDate(month, day) {
   const [year, m] = month.split('-').map(Number);
@@ -34,7 +38,9 @@ export function dueDate(month, day) {
 }
 export function status(payment, month, today = new Date()) {
   if (payment.paidMonths.includes(month)) return 'paid';
-  const end = dueDate(month, paymentForMonth(payment,month).day);
+  const effective = paymentForMonth(payment, month);
+  if (effective.amount === 0) return 'free';
+  const end = dueDate(month, effective.day);
   end.setHours(23, 59, 59, 999);
   return end < today ? 'late' : 'pending';
 }
@@ -67,7 +73,7 @@ export function validData(data) {
     && new Set(data.properties.map(p => p.id)).size === data.properties.length
     && new Set(data.payments.map(p => p.id)).size === data.payments.length
     && data.properties.every(p => typeof p.id === 'string' && typeof p.name === 'string' && p.name.trim() && ['address', 'type', 'area', 'tenant', 'email', 'phone', 'note'].every(k => typeof p[k] === 'string') && Number.isFinite(p.rent) && p.rent >= 0
-      && validSettlements(p.settlements)
+      && validRentHistory(p.rentHistory) && validSettlements(p.settlements)
       && (p.managementServices === undefined || Array.isArray(p.managementServices) && p.managementServices.length<=50
         && new Set(p.managementServices.map(s=>s?.id)).size===p.managementServices.length
         && p.managementServices.every(s=>s && typeof s.id==='string' && s.id.length>0 && typeof s.name==='string' && s.name.trim().length>0 && s.name.length<=100 && typeof s.description==='string' && s.description.length<=2000 && (s.url===undefined || s.url==='' || !!serviceUrl(s.url))))
@@ -107,10 +113,10 @@ export function validLayout(layout) {
 export function annualOverview(properties, payments, year, mode = 'due') {
   return Array.from({ length: 12 }, (_, i) => {
     const month = `${year}-${String(i + 1).padStart(2, '0')}`;
-    const activeProperties = properties.filter(p => !isVehicle(p) && (p.trackingStart ?? '0000-01') <= month);
+    const activeProperties = properties.filter(p => !isVehicle(p) && rentVisibleInMonth(p,month));
     const homes = new Map(properties.filter(p=>!isVehicle(p)).map(p=>[p.id,p]));
-    const costs = payments.filter(p => homes.has(p.propertyId) && paymentVisibleInMonth(homes.get(p.propertyId),p,month) && isDueInMonth(p, month) && (mode !== 'paid' || p.paidMonths.includes(month))).reduce((sum, p) => sum + paymentForMonth(p,month).amount, 0);
-    const rent = activeProperties.filter(p => mode !== 'paid' || (p.rentReceivedMonths || []).includes(month)).reduce((sum, p) => sum + p.rent, 0);
+    const costs = payments.filter(p => homes.has(p.propertyId) && paymentDueForHome(homes.get(p.propertyId),p,month) && (mode !== 'paid' || p.paidMonths.includes(month))).reduce((sum, p) => sum + paymentForMonth(p,month).amount, 0);
+    const rent = activeProperties.filter(p => mode !== 'paid' || (p.rentReceivedMonths || []).includes(month)).reduce((sum, p) => sum + rentForMonth(p,month), 0);
     return { month, rent, costs, balance: rent - costs, active: activeProperties.length > 0 || costs > 0 };
   });
 }

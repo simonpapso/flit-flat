@@ -10,3 +10,17 @@ test('legacy records and imported settlement data are validated',()=>{
  assert.ok(validData(demoData()));for(const records of [null,[],{'bad':{overpayment:1,underpayment:0,note:''}},{'2026-09':{overpayment:-1,underpayment:0,note:''}},{'2026-09':{overpayment:1,underpayment:0,note:8}}])assert.equal(validSettlements(records),false);
  assert.throws(()=>withSettlement({},'2026-13',{overpayment:10}));assert.throws(()=>withSettlement({},'2026-09',{underpayment:-2}));
 });
+
+test('settlement states are independent and older entries keep an unknown status',async()=>{
+ const {settlementStatus}=await import('./settlements.js');
+ const original={settlements:{'2026-09':{overpayment:30,underpayment:0,note:'Plyn'}}};
+ assert.equal(settlementStatus(original.settlements['2026-09'],'overpayment'),'Stav neurčený');
+ const home=withSettlement(original,'2026-09',{overpayment:30,underpayment:40,overpaymentParty:'supplier',overpaymentDone:'yes',underpaymentParty:'tenant',underpaymentDone:'no',note:'Plyn'});
+ const entry=home.settlements['2026-09'];
+ assert.equal(settlementStatus(entry,'overpayment'),'Vrátený');
+ assert.equal(settlementStatus(entry,'underpayment'),'Čaká na úhradu');
+ assert.equal(entry.underpaymentParty,'tenant');
+ assert.ok(validSettlements(home.settlements));
+ assert.equal(validSettlements({'2026-09':{...entry,underpaymentDone:'yes'}}),false);
+ assert.equal(validSettlements({'2026-09':{...entry,overpaymentParty:'unknown'}}),false);
+});

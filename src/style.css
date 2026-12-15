@@ -197,3 +197,98 @@
 .year-rent-body th,.year-rent-body td{background:#f0f5ed}.year-rent-body th:first-child{background:#f0f5ed}.year-row-total>small{font-size:9px;font-weight:400;color:#7a8975;margin-top:8px;white-space:normal}
 .month-rent-row td{background:#f0f5ed}.month-rent-row .payment-announcement{font-size:11px;color:#7a8975}@media(max-width:700px){.month-rent-row td:nth-child(3):before{content:'Obdobie: '}}
 .settlement-fields{border:0;padding:0;margin:20px 0 0;min-width:0}.settlement-cell{display:flex;flex-direction:column;align-items:flex-end;gap:6px;border:1px solid transparent;border-radius:5px;background:transparent;color:inherit;width:100%;padding:6px 3px;font-size:11px}.settlement-cell small{width:75px;white-space:normal;overflow-wrap:anywhere;font-size:9px;font-weight:400}.overpayment .settlement-cell{background:#edf5ee;color:#4f795a}.underpayment .settlement-cell{background:#fcf1e8;color:#ad7852}button.settlement-cell:hover{border-color:#9bb28e}.year-settlement-body th:first-child{background:#fafbf7}.month-settlement-row td{background:#fafbf7}.month-settlement-row td:first-child small{font-size:10px;color:#8b9784;margin-top:5px}.year-settlement-body th,.year-settlement-body td{border-top:1px solid #e1e8dc}
+
+/* Property selection and payment tables */
+.rent-payments{margin:18px 0}
+.rent-payments h2{font-size:15px;margin-bottom:12px}
+.property-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:10px}
+.property-option{display:flex;align-items:center;gap:12px;border:1px solid #dfe6dc;border-radius:10px;background:white;color:#263f35;min-width:0;padding:13px 15px;text-align:left}
+.property-option:hover{border-color:#819f88}
+.property-option[aria-pressed=true]{border-color:#315c46;box-shadow:inset 0 0 0 1px #315c46;background:#eef5eb}
+.option-mark{display:grid;place-items:center;flex:none;width:19px;height:19px;border-radius:50%;border:1px solid #b2c2b4}
+[aria-pressed=true] .option-mark{background:#315c46;color:white;border-color:#315c46}
+.option-label{min-width:0;overflow-wrap:anywhere}
+.option-label strong,.option-amount{font-size:14px;font-weight:650}
+.option-amount{margin-left:auto;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.property-option small{display:block;color:#546958;font-size:12px;font-weight:450;margin-top:3px}
+.payment-view-toggle button{color:#506550}
+.year-payments{margin:20px 0}
+.year-payment-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:14px 0;color:#526455;font-size:13px}
+.year-payment-summary strong{display:block;margin:4px 0 0;font-size:16px;overflow-wrap:anywhere}
+.grid-hint{font-size:12px;line-height:1.55;color:#576b5b}
+.year-payment-table caption{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
+.year-payment-table{font-variant-numeric:tabular-nums}
+.year-payment-table th,.year-payment-table td{padding:9px 5px;vertical-align:middle;letter-spacing:normal;color:#374f41;font-size:12px}
+.year-payment-table th:first-child{padding-left:14px;min-width:142px;overflow-wrap:anywhere}
+.year-payment-table th strong{font-size:13px;color:#294536}
+.year-payment-table th small,.year-row-total>small{font-size:11px;color:#566b5d;letter-spacing:normal}
+.year-payment-table thead th,.year-payment-table thead button{color:#364e3e;font-weight:650;font-size:12px}
+.year-payment-table thead button{min-height:30px}
+.year-payment-table th[aria-current],.year-payment-table th[aria-current] button{background:#2c5742;color:white}
+.year-payment-table .current-month{box-shadow:inset 2px 0 #91b39b,inset -2px 0 #91b39b;background:#e6efe6}
+.year-payment-cell,.settlement-cell{min-width:74px;padding:7px 5px;gap:4px;justify-content:center;min-height:48px;color:#4f6252}
+.year-payment-cell strong,.settlement-cell strong{font-size:13px;font-weight:650}
+.year-payment-cell small,.settlement-cell small{font-size:11px;line-height:1.3}
+.year-payment-cell.paid,.overpayment .settlement-cell{color:#34603d}
+.year-payment-cell.late,.underpayment .settlement-cell{color:#894320}
+.year-payment-table tfoot td,.year-row-total{font-size:13px}
+.year-payment-table .year-row-total{padding-right:14px}
+.year-payment-table td:has(.year-note-open){position:relative}
+.year-note-open{position:absolute;left:1px;top:0;display:grid;place-items:center;border:1px solid #ead8aa;background:#fff3d4;color:#754d12;border-radius:6px;padding:3px;transform:translate(-18%,-10%)}
+td:has(.year-note-open) .year-payment-cell,td:has(.year-note-open) .settlement-cell{padding-left:18px}
+.year-note-dialog{white-space:normal;text-align:left;font-weight:400}
+.year-note-dialog p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.55;margin:18px 0}
+.settlement-item{margin-bottom:20px}
+.settlement-item .form-row{margin-top:12px}
+.settlement-item select{min-width:0}
+.month-settlement-row td:nth-child(5) small{display:block;font-size:12px;margin-bottom:6px;color:#76532d;white-space:normal}
+.month-settlement-row td:nth-child(5) small.resolved{color:#34603d}
+.month-settlement-row .payment-announcement{white-space:pre-wrap;overflow-wrap:anywhere}
+.month-settlement-row .secondary{font-size:12px;padding:7px 10px;min-height:34px}
+.payments-section .status.free{background:#eff1ee;color:#4f6252}
+@media(max-width:1050px){
+  .year-payment-summary{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+}
+@media(max-width:700px){
+  .property-option{padding:10px;gap:8px}
+  .option-amount,.option-label strong{font-size:13px}
+  .property-option small{font-size:11px}
+  .year-payment-summary{grid-template-columns:1fr 1fr;gap:10px}
+  .year-payment-summary strong{font-size:14px}
+  .year-payment-table th:first-child{min-width:108px;max-width:118px;padding-left:9px}
+  .year-payment-table td:nth-child(n){padding:9px 4px;font-size:12px}
+  .year-payment-cell,.settlement-cell{min-width:76px}
+  .year-payment-table th strong{font-size:12px}
+  .payments-section .month-settlement-row td:nth-child(3){padding-left:0}
+  .payments-section .month-settlement-row td:nth-child(3):before{content:none}
+  .payments-section .month-settlement-row td.payment-announcement{padding-left:0}
+  .payments-section .month-settlement-row td:nth-child(5){max-width:155px}
+  .settlement-item .form-row{grid-template-columns:1fr}
+}
+.payments-section td,.payments-section td:nth-child(3),.payments-section td:first-child small{font-size:12px;color:#516455}
+.payments-section .amount,.payments-section .payment-name strong{font-size:13px;color:#294536}
+.payments-section .status{font-size:11px;min-height:32px}
+.payments-section .status.pending{color:#7b581c}
+.payments-section .status.paid{color:#34603d}
+.payments-section .status.late{color:#894320}
+.payments-section .payment-note summary,.payments-section .month-rent-row .payment-announcement{font-size:12px;color:#516455}
+@media(max-width:700px){
+  .payments-section .month-rent-row{background:#f0f5ed}
+  .payments-section .month-settlement-row{background:#fafbf7}
+  .payments-section .month-rent-row td,.payments-section .month-settlement-row td{background:transparent}
+  .payments-section .month-settlement-row td.payment-announcement:empty{display:none}
+  .payments-section .month-settlement-row td:first-child,.payments-section .month-rent-row td:first-child{overflow-wrap:anywhere}
+  .payments-section .month-settlement-row td:nth-child(3),.payments-section .month-rent-row td:nth-child(3){font-size:11px;white-space:normal}
+}
+@media(min-width:701px) and (max-width:1580px){
+  .year-payment-table{min-width:0}
+  .year-payment-table tr>td,.year-payment-table tr>th{padding:9px 3px}
+  .year-payment-table tr>th:first-child{min-width:122px;padding-left:9px}
+  .year-payment-table .year-row-total{padding-right:7px}
+  .year-payment-cell,.settlement-cell{min-width:66px;padding:7px 3px}
+  .year-payment-table .settlement-cell small{width:63px}
+  .year-payment-table .year-payment-cell small{white-space:normal;text-align:right}
+  .year-payment-table thead button{font-size:11px}
+  td:has(.year-note-open) .year-payment-cell,td:has(.year-note-open) .settlement-cell{padding-left:12px}
+  .year-note-open{transform:translate(-22%,-28%)}
+}

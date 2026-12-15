@@ -1,7 +1,8 @@
+import {rentForMonth, rentVisibleInMonth} from '../src/rent-history.js';
 import {paymentForMonth} from '../src/payment-history.js';
 import { pathToFileURL } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
-import { isDueInMonth, money, validData, paymentVisibleInMonth } from '../src/data.js';
+import { money, validData, paymentDueForHome } from '../src/data.js';
 import { SUPABASE_URL } from '../src/supabase-config.js';
 
 export const recipients = ['simonpapso@gmail.com', 'janahorkova39@gmail.com'];
@@ -17,18 +18,18 @@ export function reportMonth(now = new Date()) {
 
 export function buildReport(data, month, now = new Date()) {
   if (!validData(data) || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error('Neplatné údaje reportu.');
-  const homes = data.properties.filter(p => p.assetKind !== 'vehicle' && !p.demo && ((p.trackingStart ?? '0000-01') <= month || data.payments.some(payment=>payment.propertyId===p.id&&paymentVisibleInMonth(p,payment,month)&&isDueInMonth(payment,month))));
+  const homes = data.properties.filter(p => p.assetKind !== 'vehicle' && !p.demo && (rentVisibleInMonth(p, month) || data.payments.some(payment=>payment.propertyId===p.id&&paymentDueForHome(p,payment,month))));
   let rentTotal = 0, energyTotal = 0;
   const sections = homes.map(home => {
     const received = (home.rentReceivedMonths || []).includes(month);
-    if (received) rentTotal += home.rent;
-    const payments = data.payments.map(p=>paymentForMonth(p,month)).filter(p => p.propertyId === home.id && energyCategories.has(p.category) && paymentVisibleInMonth(home,p,month) && isDueInMonth(p, month));
+    if (received) rentTotal += rentForMonth(home, month);
+    const payments = data.payments.map(p=>paymentForMonth(p,month)).filter(p => p.propertyId === home.id && energyCategories.has(p.category) && paymentDueForHome(home,p,month));
     const rows = payments.map(p => {
       const paid = p.paidMonths.includes(month);
       if (paid) energyTotal += p.amount;
-      return `<tr><td>${escapeHtml(p.category)} · ${escapeHtml(p.supplier)}</td><td>${money(p.amount)}</td><td>${paid ? 'Uhradené' : 'Úhrada neevidovaná'}</td></tr>`;
+      return `<tr><td>${escapeHtml(p.category)} · ${escapeHtml(p.supplier)}</td><td>${money(p.amount)}</td><td>${paid ? 'Uhradené' : p.amount === 0 ? 'Bez poplatku' : 'Úhrada neevidovaná'}</td></tr>`;
     }).join('');
-    return `<h2>${escapeHtml(home.name)}</h2><p>Prijaté nájomné: <strong>${received ? money(home.rent) : 'Prijatie neevidované'}</strong></p><table border="1" cellpadding="8" cellspacing="0"><tr><th>Energia / služba</th><th>Suma</th><th>Stav</th></tr>${rows || '<tr><td colspan="3">Žiadne predpisy energií na tento mesiac.</td></tr>'}</table>`;
+    return `<h2>${escapeHtml(home.name)}</h2><p>Prijaté nájomné: <strong>${received ? money(rentForMonth(home, month)) : 'Prijatie neevidované'}</strong></p><table border="1" cellpadding="8" cellspacing="0"><tr><th>Energia / služba</th><th>Suma</th><th>Stav</th></tr>${rows || '<tr><td colspan="3">Žiadne predpisy energií na tento mesiac.</td></tr>'}</table>`;
   }).join('');
   const asOf = new Intl.DateTimeFormat('sk-SK', {timeZone:'Europe/Berlin', dateStyle:'medium', timeStyle:'short'}).format(now);
   return {

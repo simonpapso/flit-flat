@@ -17,6 +17,11 @@ export function isDueInMonth(payment, month) {
   const m = Number(month.split('-')[1]);
   return ((m - (payment.anchorMonth ?? 1)) % interval + interval) % interval === 0;
 }
+// A backdated schedule explicitly extends payment visibility before the property's default tracking start.
+export function paymentVisibleInMonth(property,payment,month) {
+  return month >= (property.trackingStart || '0000-01')
+    || (payment.history || []).some(v=>v.from<=month);
+}
 export function propertyFinance(property, payments) {
   const cost = payments.filter(p => p.propertyId === property.id).reduce((sum, p) => sum + monthlyAmount(p), 0);
   return { cost, profit: property.rent - cost };
@@ -100,10 +105,10 @@ export function annualOverview(properties, payments, year, mode = 'due') {
   return Array.from({ length: 12 }, (_, i) => {
     const month = `${year}-${String(i + 1).padStart(2, '0')}`;
     const activeProperties = properties.filter(p => !isVehicle(p) && (p.trackingStart ?? '0000-01') <= month);
-    const ids = new Set(activeProperties.map(p => p.id));
-    const costs = payments.filter(p => ids.has(p.propertyId) && isDueInMonth(p, month) && (mode !== 'paid' || p.paidMonths.includes(month))).reduce((sum, p) => sum + paymentForMonth(p,month).amount, 0);
+    const homes = new Map(properties.filter(p=>!isVehicle(p)).map(p=>[p.id,p]));
+    const costs = payments.filter(p => homes.has(p.propertyId) && paymentVisibleInMonth(homes.get(p.propertyId),p,month) && isDueInMonth(p, month) && (mode !== 'paid' || p.paidMonths.includes(month))).reduce((sum, p) => sum + paymentForMonth(p,month).amount, 0);
     const rent = activeProperties.filter(p => mode !== 'paid' || (p.rentReceivedMonths || []).includes(month)).reduce((sum, p) => sum + p.rent, 0);
-    return { month, rent, costs, balance: rent - costs, active: activeProperties.length > 0 };
+    return { month, rent, costs, balance: rent - costs, active: activeProperties.length > 0 || costs > 0 };
   });
 }
 

@@ -76,3 +76,10 @@ test('reports use the amount effective in the reported month',async()=>{
  data.payments=[withPaymentChange({...data.payments[0],amount:39.46,paidMonths:['2026-11','2026-12']},{...data.payments[0],amount:80},'2026-12')];
  assert.match(buildReport(data,'2026-11').html,/39,46/);assert.doesNotMatch(buildReport(data,'2026-11').html,/80,00/);assert.match(buildReport(data,'2026-12').html,/80,00/);
 });
+
+test('backdated schedules appear in reports before the apartment tracking start',async()=>{
+ const {withPaymentChange}=await import('../src/payment-history.js');const data=fixture();data.properties[0].trackingStart='2026-12';
+ data.payments=[withPaymentChange({...data.payments[0],paidMonths:['2026-09']},{...data.payments[0],amount:39.46},'2026-09')];
+ data.payments.push({...data.payments[0],id:'not-backdated',history:undefined,amount:222});
+ const report=buildReport(data,'2026-09');assert.doesNotMatch(report.html,/222,00/);assert.match(report.html,/Byt &lt;A&gt;/);assert.match(report.html,/39,46/);
+});

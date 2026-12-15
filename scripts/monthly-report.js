@@ -1,7 +1,7 @@
 import {paymentForMonth} from '../src/payment-history.js';
 import { pathToFileURL } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
-import { isDueInMonth, money, validData } from '../src/data.js';
+import { isDueInMonth, money, validData, paymentVisibleInMonth } from '../src/data.js';
 import { SUPABASE_URL } from '../src/supabase-config.js';
 
 export const recipients = ['simonpapso@gmail.com', 'janahorkova39@gmail.com'];
@@ -17,12 +17,12 @@ export function reportMonth(now = new Date()) {
 
 export function buildReport(data, month, now = new Date()) {
   if (!validData(data) || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error('Neplatné údaje reportu.');
-  const homes = data.properties.filter(p => p.assetKind !== 'vehicle' && (p.trackingStart ?? '0000-01') <= month && !p.demo);
+  const homes = data.properties.filter(p => p.assetKind !== 'vehicle' && !p.demo && ((p.trackingStart ?? '0000-01') <= month || data.payments.some(payment=>payment.propertyId===p.id&&paymentVisibleInMonth(p,payment,month)&&isDueInMonth(payment,month))));
   let rentTotal = 0, energyTotal = 0;
   const sections = homes.map(home => {
     const received = (home.rentReceivedMonths || []).includes(month);
     if (received) rentTotal += home.rent;
-    const payments = data.payments.map(p=>paymentForMonth(p,month)).filter(p => p.propertyId === home.id && energyCategories.has(p.category) && isDueInMonth(p, month));
+    const payments = data.payments.map(p=>paymentForMonth(p,month)).filter(p => p.propertyId === home.id && energyCategories.has(p.category) && paymentVisibleInMonth(home,p,month) && isDueInMonth(p, month));
     const rows = payments.map(p => {
       const paid = p.paidMonths.includes(month);
       if (paid) energyTotal += p.amount;
